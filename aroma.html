@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AROMA AI Voice Assistant</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    text-align:center;
+}
+
+h1{
+    font-size:60px;
+    margin-bottom:10px;
+}
+
+p{
+    margin-bottom:25px;
+    color:#ddd;
+}
+
+.circle{
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    background:#00bfff;
+    margin:auto;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:60px;
+    box-shadow:0 0 40px cyan;
+    animation:pulse 2s infinite;
+}
+
+button{
+    margin-top:30px;
+    padding:15px 40px;
+    border:none;
+    border-radius:30px;
+    background:#00bfff;
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0099cc;
+}
+
+#output{
+    margin-top:25px;
+    font-size:20px;
+}
+
+@keyframes pulse{
+0%{transform:scale(1);}
+50%{transform:scale(1.1);}
+100%{transform:scale(1);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>AROMA</h1>
+<p>AI Voice Assistant</p>
+
+<div class="circle">
+🎤
+</div>
+
+<button onclick="startRecognition()">Speak</button>
+
+<div id="output">Waiting...</div>
+
+</div>
+
+<script>
+
+const output=document.getElementById("output");
+
+function speak(text){
+    const speech=new SpeechSynthesisUtterance(text);
+    speech.lang="en-US";
+    window.speechSynthesis.speak(speech);
+}
+
+function startRecognition(){
+
+const SpeechRecognition=
+window.SpeechRecognition||
+window.webkitSpeechRecognition;
+
+if(!SpeechRecognition){
+    output.innerHTML="Speech Recognition not supported.";
+    return;
+}
+
+const recognition=new SpeechRecognition();
+
+recognition.lang="en-US";
+
+recognition.start();
+
+output.innerHTML="Listening...";
+
+recognition.onresult=function(event){
+
+const command=event.results[0][0].transcript.toLowerCase();
+
+output.innerHTML="You said: "+command;
+
+if(command.includes("hello")){
+    speak("Hello, I am Aroma. How can I help you?");
+}
+
+else if(command.includes("time")){
+    const time=new Date().toLocaleTimeString();
+    speak("The time is "+time);
+}
+
+else if(command.includes("google")){
+    speak("Opening Google");
+    window.open("https://google.com");
+}
+
+else if(command.includes("youtube")){
+    speak("Opening YouTube");
+    window.open("https://youtube.com");
+}
+
+else{
+    speak("Sorry, I did not understand.");
+}
+
+};
+
+}
+
+</script>
+
+</body>
+</html>
