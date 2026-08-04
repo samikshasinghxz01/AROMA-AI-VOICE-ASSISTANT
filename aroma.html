@@ -122,21 +122,21 @@ button:hover{
 </head>
 <body>
 
-<div class="container">
+<div class="assistant">
 
     <h1>AROMA</h1>
     <p class="subtitle">Your Intelligent AI Voice Assistant</p>
 
-    <div class="circle" id="mic">
-        🎤
+    <div class="assistant">
+         <img src="https://img.magnific.com/premium-vector/cyber-cyber-futuristic-woman-neon-glowcyber-cyber-futuristic-woman-neon-glow_912214-48619.jpg" alt="AROMA AI Assistant">
+        
     </div>
 
     <button id="listenBtn">Start Listening</button>
 
     <p id="status">Click the button to activate AROMA.</p>
 
-    <div class="response-box">
-        <h3>Assistant Response</h3>
+    <div class="assistant">
         <p id="response">
             Hello! I am <b>AROMA</b>, your AI Voice Assistant.
             How can I help you today?
@@ -154,16 +154,64 @@ const button = document.getElementById("listenBtn");
 const status = document.getElementById("status");
 const response = document.getElementById("response");
 
-button.addEventListener("click", () => {
-    status.innerHTML = "🎤 Listening...";
-    response.innerHTML = "Waiting for your voice command...";
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    // Placeholder for voice recognition integration
-    setTimeout(() => {
-        status.innerHTML = "✅ Ready";
-        response.innerHTML = "Voice recognition will appear here after connecting the Web Speech API or a Python backend.";
-    }, 2000);
+const recognition = new SpeechRecognition();
+
+recognition.lang = "en-US";
+recognition.continuous = false;
+recognition.interimResults = false;
+
+// Start listening
+listenBtn.addEventListener("click", () => {
+    recognition.start();
+    status.innerHTML = " Listening...";
 });
+
+// Voice detected
+recognition.onresult = (event) => {
+    const command = event.results[0][0].transcript.toLowerCase();
+
+    response.innerHTML = "You said: " + command;
+
+    if (command.includes("hello")) {
+        speak("Hello! I am AROMA. How can I help you?");
+    }
+    else if (command.includes("time")) {
+        let time = new Date().toLocaleTimeString();
+        speak("The current time is " + time);
+    }
+    else if (command.includes("open google")) {
+        speak("Opening Google");
+        window.open("https://www.google.com", "_blank");
+    }
+    else if (command.includes("open youtube")) {
+        speak("Opening YouTube");
+        window.open("https://www.youtube.com", "_blank");
+    }
+    else {
+        speak("Sorry, I don't know that command yet.");
+    }
+};
+
+recognition.onend = () => {
+    status.innerHTML = "✅ Ready";
+};
+
+recognition.onerror = () => {
+    status.innerHTML = "❌ Speech recognition error";
+};
+
+// Text-to-Speech
+function speak(text) {
+    response.innerHTML = text;
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = 1;
+    speechSynthesis.speak(utterance);
+}
 </script>
 
 </body>
